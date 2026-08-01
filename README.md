@@ -1,0 +1,160 @@
+# Institutional Requests Service
+
+`institutional-requests-service` es un backend en Python para gestionar solicitudes institucionales con FastAPI, PostgreSQL y un servicio consumidor independiente.
+
+El proyecto esta pensado desde el inicio para ejecutarse en contenedores con Docker Compose y para ser evaluado mediante una entrega tecnica clara, operable y documentada.
+
+---
+
+## What This Project Solves
+
+Este servicio centraliza el ciclo de vida de solicitudes institucionales y demuestra una implementacion backend con:
+
+- API REST versionada,
+- persistencia en PostgreSQL,
+- validacion con Pydantic,
+- acceso a datos con SQLAlchemy,
+- consumer con reintentos,
+- health checks,
+- logs visibles por Docker Compose,
+- documentacion tecnica para sustentacion.
+
+---
+
+## Tech Stack
+
+- Python 3.12+
+- FastAPI
+- Pydantic
+- SQLAlchemy 2.x
+- Alembic
+- PostgreSQL 16+
+- Docker
+- Docker Compose
+- Pytest
+
+---
+
+## Architecture
+
+La solucion sigue una arquitectura en capas:
+
+- `api` expone endpoints HTTP.
+- `services` contiene reglas de negocio.
+- `repositories` maneja persistencia.
+- `domain` centraliza el modelo del negocio.
+- `schemas` define contratos Pydantic.
+- `core` concentra configuracion, logging y excepciones.
+- `consumer` simula el sistema externo.
+
+Documentacion relacionada:
+
+- [Arquitectura](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/architecture.md)
+- [Contratos API](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/contracts/api-principles.md)
+- [Dominio](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/domains/domain-overview.md)
+- [Producto](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/product/product-vision.md)
+- [Seguridad](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
+
+---
+
+## Security Model
+
+La API usara JWT stateless y autorizacion por roles.
+
+Principios:
+
+- autenticacion sin sesiones,
+- tokens firmados,
+- accesos por rol,
+- secretos fuera del codigo,
+- logs sin informacion sensible.
+
+Referencia: [docs/security.md](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
+
+---
+
+## Local Run
+
+La solucion debe iniciar con:
+
+```bash
+docker compose up --build
+```
+
+El flujo esperado es:
+
+1. PostgreSQL inicia.
+2. Backend aplica migraciones o inicializacion.
+3. API expone health checks y endpoints.
+4. Consumer ejecuta solicitudes de prueba.
+5. Logs visibles con:
+
+```bash
+docker compose logs -f
+```
+
+### Useful Commands
+
+```bash
+docker compose up --build
+docker compose ps
+docker compose logs -f
+docker compose down
+docker compose exec api alembic upgrade head
+```
+
+### Example Outputs
+
+```text
+$ docker compose ps
+NAME                                 IMAGE                              COMMAND                  SERVICE   STATUS          PORTS
+institutional-requests-api-1         institutional-requests-api         "uvicorn app.main:..."   api       Up 12 seconds   0.0.0.0:8000->8000/tcp
+institutional-requests-consumer-1     institutional-requests-consumer    "python -m consumer"     consumer  Up 10 seconds
+institutional-requests-postgres-1     postgres:16                        "docker-entrypoint..."   db        Up 12 seconds   0.0.0.0:5432->5432/tcp
+```
+
+```text
+$ docker compose logs -f api
+api-1  | INFO  Starting institutional-requests-service
+api-1  | INFO  Running database migrations
+api-1  | INFO  Uvicorn running on http://0.0.0.0:8000
+```
+
+---
+
+## Commit Convention
+
+Se recomienda usar Conventional Commits.
+
+Referencia: [docs/commit-conventions.md](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/commit-conventions.md)
+
+---
+
+## Project Documentation
+
+- [Backlog](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/backlog/README.md)
+- [Arquitectura](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/architecture.md)
+- [Contratos](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/contracts/api-reference.md)
+- [Dominios](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/domains/domain-overview.md)
+- [Producto](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/product/product-vision.md)
+- [Seguridad](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
+- [Diagramas de secuencia](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/diagrams/sequence-diagrams.md)
+- [Checklist de auditoria](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/audit-checklist.md)
+
+---
+
+## Delivery Expectations
+
+La entrega final debera incluir:
+
+- codigo fuente completo,
+- Dockerfiles,
+- `docker-compose.yml`,
+- `.env.example`,
+- migraciones,
+- pruebas automatizadas,
+- logs de ejemplo,
+- ejemplos de consumo,
+- README completo,
+- documento AWS,
+- flujograma de arquitectura.

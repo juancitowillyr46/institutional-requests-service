@@ -12,7 +12,7 @@ The project must run from the start in containers. The primary execution path is
 The backend must preserve clear separation between API routes, application services, repositories, domain rules, schemas, database/session infrastructure, and cross-cutting concerns such as config, logging, and exceptions.
 
 ### IV. Security by Default
-The API uses JWT stateless authentication and role-based authorization. Protected endpoints must validate token signature, expiration, and roles. Secrets, passwords, and token internals must never appear in code, logs, or examples.
+The API uses JWT stateless authentication for protected endpoints. Protected endpoints must validate token signature, expiration, and format. Role-based authorization may be added in a later amendment if the product needs it, but it is not required for the current baseline. Secrets, passwords, and token internals must never appear in code, logs, or examples.
 
 ### V. Database Integrity First
 PostgreSQL is the source of truth for persistent integrity. Alembic handles schema evolution, controlled catalogs are seeded explicitly, uniqueness is enforced at the database level, and `IntegrityError` must map to a business-friendly conflict response.

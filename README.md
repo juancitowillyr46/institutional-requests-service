@@ -59,15 +59,17 @@ Documentacion relacionada:
 
 ## Security Model
 
-La API usara JWT stateless y autorizacion por roles.
+La API usara JWT stateless para proteger los endpoints de negocio.
 
 Principios:
 
 - autenticacion sin sesiones,
 - tokens firmados,
-- accesos por rol,
+- validacion de firma, expiracion y formato,
 - secretos fuera del codigo,
 - logs sin informacion sensible.
+
+El flujo de autenticacion se realiza con un usuario root definido por variables de entorno y un endpoint de emision de token.
 
 Referencia: [docs/security.md](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
 

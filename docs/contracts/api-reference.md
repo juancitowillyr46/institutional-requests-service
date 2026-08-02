@@ -4,6 +4,8 @@ Este documento sera la referencia operativa de la API HTTP del servicio `institu
 
 La convencion general de respuestas y errores esta definida en `docs/contracts/api-principles.md`.
 
+El acceso a los endpoints protegidos requiere un JWT emitido por el propio servicio con `POST /api/v1/auth/token`.
+
 ---
 
 ## Canonical Use
@@ -49,6 +51,48 @@ Ejemplo:
 ---
 
 ## Core Resources
+
+### Authentication
+
+#### Issue Token
+
+```http
+POST /api/v1/auth/token
+```
+
+Headers:
+
+```http
+Content-Type: application/json
+Accept: application/json
+```
+
+Request:
+
+```json
+{
+  "username": "root",
+  "password": "********"
+}
+```
+
+Example command:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"username":"root","password":"********"}'
+```
+
+Example output:
+
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIs...",
+  "token_type": "Bearer",
+  "expires_in": 3600
+}
+```
 
 ### Health
 
@@ -203,6 +247,13 @@ Response:
 GET /api/v1/requests?page=1&per_page=20&status=RECEIVED
 ```
 
+Headers:
+
+```http
+Authorization: Bearer <jwt>
+Accept: application/json
+```
+
 Example command:
 
 ```bash
@@ -216,11 +267,11 @@ curl -s "http://localhost:8000/api/v1/requests?page=1&per_page=20&status=RECEIVE
 GET /api/v1/requests/{id}
 ```
 
-Example command:
+Headers:
 
-```bash
-curl -s "http://localhost:8000/api/v1/requests/3f0f3c8d-7c8d-4f10-aad4-2b6d6c3d8c3a" \
-  -H "Authorization: Bearer ${JWT_TOKEN}"
+```http
+Authorization: Bearer <jwt>
+Accept: application/json
 ```
 
 #### Update Request Status

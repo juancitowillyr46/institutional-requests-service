@@ -1,6 +1,6 @@
 # Security Overview
 
-`institutional-requests-service` utilizara autenticacion JWT stateless y autorizacion basada en roles para proteger la API.
+`institutional-requests-service` utilizara autenticacion JWT stateless para proteger la API.
 
 La prioridad de seguridad en este servicio es sencilla:
 
@@ -15,7 +15,7 @@ La prioridad de seguridad en este servicio es sencilla:
 ## Security Principles
 
 - Stateless authentication.
-- RBAC simple y extensible.
+- No authorization scopes or fine-grained roles in the current baseline.
 - API versioned under `/api/v1`.
 - No sessions in server.
 - No secrets hardcoded.
@@ -30,8 +30,8 @@ La prioridad de seguridad en este servicio es sencilla:
 
 La autenticacion se realizara con:
 
-- email
-- password
+- un usuario root definido por variables de entorno,
+- una contrasena asociada,
 - JWT
 
 ### Exact Strategy for This Project
@@ -40,7 +40,7 @@ La estrategia recomendada para la prueba es:
 
 1. usar JWT firmado con `HS256`,
 2. guardar el secret en variables de entorno,
-3. emitir un token tecnico para el consumer o validarlo si ya viene emitido,
+3. emitir un token tecnico desde `POST /api/v1/auth/token`,
 4. proteger endpoints de negocio con `Authorization: Bearer`,
 5. mantener `health` y `ready` como endpoints operativos simples.
 
@@ -52,8 +52,9 @@ El token debera transportar al menos:
 
 ```json
 {
-  "sub": "uuid",
-  "roles": ["ROLE_API_CONSUMER"],
+  "sub": "root",
+  "iss": "institutional-requests-service",
+  "aud": "institutional-requests-api",
   "iat": 1234567890,
   "exp": 1234567890
 }
@@ -61,8 +62,6 @@ El token debera transportar al menos:
 
 Recomendado extender con:
 
-- `iss`: emisor del token.
-- `aud`: audiencia esperada.
 - `jti`: identificador unico del token si luego se requiere trazabilidad o revocacion futura.
 
 ### Notes
@@ -75,36 +74,11 @@ Recomendado extender con:
 
 ## Authorization Model
 
-### Initial Roles
-
-Para el MVP de este servicio se propone:
-
-- `ROLE_API_CONSUMER`
-- `ROLE_SYSTEM`
-
-### Role Responsibilities
-
-#### `ROLE_API_CONSUMER`
-
-- Consumir la API principal.
-- Crear solicitudes.
-- Consultar solicitudes.
-- Consultar catalogos.
-
-#### `ROLE_SYSTEM`
-
-- Ejecutar tareas internas.
-- Operar health checks internos si aplica.
-- Ejecutar procesos administrativos del stack.
-
----
-
 ## Endpoint Protection
 
 Cada endpoint debera validar:
 
 - token valido,
-- rol autorizado,
 - formato correcto del request.
 
 ### Public Endpoints

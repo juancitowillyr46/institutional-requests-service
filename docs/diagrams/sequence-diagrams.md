@@ -4,6 +4,23 @@ Este documento resume los flujos principales de la API con JWT.
 
 ---
 
+## Issue Token
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as External System / Consumer
+    participant API as FastAPI
+    participant SEC as Auth Service
+
+    U->>API: POST /api/v1/auth/token
+    API->>SEC: Validate root credentials
+    SEC-->>API: JWT issued
+    API-->>U: 200 OK + access_token
+```
+
+---
+
 ## Create Request
 
 ```mermaid
@@ -18,7 +35,7 @@ sequenceDiagram
 
     U->>API: POST /api/v1/requests
     API->>SEC: Validate Bearer token
-    SEC-->>API: Token valid + role allowed
+    SEC-->>API: Token valid
     API->>SVC: Build request command
     SVC->>REP: Create request
     REP->>DB: INSERT requests
@@ -44,7 +61,7 @@ sequenceDiagram
 
     U->>API: GET /api/v1/requests/{id}
     API->>SEC: Validate Bearer token
-    SEC-->>API: Token valid + role allowed
+    SEC-->>API: Token valid
     API->>SVC: Fetch request by id
     SVC->>REP: Query request
     REP->>DB: SELECT by id
@@ -70,7 +87,7 @@ sequenceDiagram
 
     U->>API: PATCH /api/v1/requests/{id}/status
     API->>SEC: Validate Bearer token
-    SEC-->>API: Token valid + role allowed
+    SEC-->>API: Token valid
     API->>SVC: Update status command
     SVC->>REP: Load request
     REP->>DB: SELECT by id
@@ -100,4 +117,3 @@ sequenceDiagram
     DB-->>API: OK / error
     API-->>O: ready / not ready
 ```
-

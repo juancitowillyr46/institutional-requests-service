@@ -23,7 +23,7 @@ app/
 ├── main.py
 ├── api/
 │   ├── routes/
-│   └── dependencies.py
+│   └── dependencies/
 ├── core/
 │   ├── config.py
 │   ├── logging.py
@@ -53,6 +53,7 @@ consumer/
 - Traduce requests y responses.
 - Valida dependencias de entrada.
 - No contiene reglas de negocio complejas.
+- Protege los endpoints de negocio mediante dependencias de autenticacion.
 
 #### `services`
 
@@ -87,6 +88,7 @@ consumer/
 
 - Maneja configuracion, excepciones y logging.
 - Reune decisiones transversales del servicio.
+- Centraliza tambien la emision y validacion de JWT.
 
 #### `middleware`
 
@@ -120,6 +122,7 @@ HTTP Request
 - Reglas de negocio concentradas en servicios y dominio.
 - Persistencia protegida por restricciones de base de datos.
 - Errores funcionales traducidos a respuestas HTTP coherentes.
+- Autenticacion JWT stateless para los endpoints protegidos.
 - Logging estructurado y trazable.
 - Configuracion por variables de entorno.
 

@@ -107,6 +107,7 @@ Como revisor técnico, necesito que la especificación deje trazabilidad suficie
 - **FR-006**: La especificación DEBE referenciar el comportamiento base de OpenAPI esperado para el servicio.
 - **FR-007**: La especificación DEBE alinearse con la arquitectura documentada, el modelo de seguridad JWT, la ejecución container-first y la estrategia de persistencia en PostgreSQL.
 - **FR-008**: La especificación DEBE preservar la trazabilidad hacia los elementos del backlog de esta épica y hacia la documentación del proyecto ya creada.
+- **FR-009**: La especificación DEBE contemplar un flujo de autenticación que emite JWT desde credenciales root configuradas por variables de entorno.
 
 ### Entidades Clave *(incluir si la característica involucra datos)*
 
@@ -128,5 +129,6 @@ Como revisor técnico, necesito que la especificación deje trazabilidad suficie
 
 - El servicio es un backend independiente y no es multi-tenant.
 - JWT se usa para endpoints protegidos del negocio, pero esta épica solo define el contrato base y no la implementación completa.
+- El servicio expondrá un endpoint de autenticación para emitir JWT a partir de credenciales root definidas por variables de entorno.
 - La contenerización, la estrategia de base de datos y la observabilidad ya están establecidas en la documentación del proyecto y deben respetarse.
 - Las siguientes épicas refinarán operaciones de solicitud, persistencia, comportamiento del consumidor y preocupaciones operativas.

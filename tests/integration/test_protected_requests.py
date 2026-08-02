@@ -1,3 +1,6 @@
+from tests.helpers.assertions import assert_error_code
+
+
 def test_protected_routes_allow_valid_token(client):
     token_response = client.post(
         "/api/v1/auth/token",
@@ -10,5 +13,4 @@ def test_protected_routes_allow_valid_token(client):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 200
-    assert response.json()["auth_subject"] == "root"
-
+    assert response.json()["meta"]["auth_subject"] == "root"

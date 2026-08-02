@@ -113,6 +113,20 @@ docker compose down
 docker compose exec api alembic upgrade head
 ```
 
+## Testing Strategy
+
+La suite automatizada vive en `tests/` y se organiza por contrato, integracion y validacion del consumer.
+
+Flujo recomendado:
+
+```bash
+pytest
+pytest tests/contract
+pytest tests/integration
+```
+
+La cobertura prioriza primero los flujos criticos del backend y luego el consumer como parte del stack de entrega.
+
 ### Example Outputs
 
 ```text

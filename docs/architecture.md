@@ -98,7 +98,9 @@ consumer/
 #### `consumer`
 
 - Simula un sistema externo.
-- Ejecuta reintentos, timeouts y consultas posteriores.
+- Ejecuta timeouts cortos.
+- En el caso base falla de forma inmediata sin reintentos automáticos.
+- Propaga `X-Request-ID` para trazabilidad.
 
 ---
 
@@ -146,14 +148,16 @@ HTTP Request
 ### Servicio consumidor
 
 - Python 3.12+
-- HTTP client con soporte de timeout y reintentos
+- HTTP client con soporte de timeout corto
+- Sin reintentos automáticos en el caso base
 - Logging estructurado
 
 ### Pruebas
 
 - Pytest
 - httpx o TestClient para integracion HTTP
-- Fixtures para base de datos de prueba
+- Fixtures compartidas para autenticacion, API, persistencia, health y consumer
+- Cobertura por contrato e integracion para los flujos criticos
 
 ### Infraestructura local
 
@@ -195,9 +199,9 @@ La aplicacion capturara `IntegrityError` y lo convertira en conflicto HTTP `409`
 El servicio consumidor aplicara:
 
 - timeout configurable,
-- numero maximo de reintentos configurable,
-- reintento solo de errores temporales,
-- no reintento de errores 4xx.
+- fallo inmediato ante indisponibilidad o timeout,
+- sin reintentos automaticos en el caso base,
+- propagacion de `X-Request-ID` para trazabilidad.
 
 ---
 
@@ -231,6 +235,30 @@ docker compose up --build
 2. Backend construye imagen y espera la base.
 3. Se aplican migraciones o inicializacion de esquema.
 4. Consumer construye imagen y ejecuta su flujo.
+5. La suite automatizada valida API, auth, persistencia, health, observabilidad y consumer.
+
+---
+
+## Estrategia de Pruebas
+
+La suite automatizada vive en `tests/` y se organiza por contrato, integracion y validacion del consumer.
+
+Ejecucion recomendada:
+
+```bash
+uv run --extra dev pytest -q
+uv run --extra dev pytest tests/contract -q
+uv run --extra dev pytest tests/integration -q
+```
+
+Cobertura prioritaria:
+
+- flujos criticos de la API de solicitudes,
+- autenticacion JWT,
+- persistencia e integridad,
+- health y observabilidad basica,
+- consumer de integracion,
+- ejecucion reproducible en local y Docker Compose.
 
 ### Reglas de Contenerizacion
 

@@ -1,3 +1,6 @@
+from tests.helpers.assertions import assert_error_code
+
+
 def test_auth_token_success_and_failure(client):
     ok = client.post(
         "/api/v1/auth/token",
@@ -12,5 +15,4 @@ def test_auth_token_success_and_failure(client):
         json={"username": "root", "password": "wrong"},
     )
     assert bad.status_code == 401
-    assert bad.json()["error"]["code"] == "AUTH_INVALID_CREDENTIALS"
-
+    assert_error_code(bad.json(), "AUTH_INVALID_CREDENTIALS")

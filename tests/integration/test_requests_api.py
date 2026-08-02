@@ -1,3 +1,6 @@
+from tests.factories.requests import build_request_payload
+
+
 def test_request_crud_flow(client):
     token = client.post(
         "/api/v1/auth/token",
@@ -7,8 +10,8 @@ def test_request_crud_flow(client):
     created = client.post(
         "/api/v1/requests",
         headers={"Authorization": f"Bearer {token}"},
-        json={
-            "external_id": "REQ-0002",
+        json=build_request_payload(2)
+        | {
             "request_type": "INQUIRY",
             "requester_name": "Maria Gomez",
             "requester_email": "maria@example.com",
@@ -40,4 +43,3 @@ def test_request_crud_flow(client):
     )
     assert updated.status_code == 200
     assert updated.json()["status"] == "IN_PROGRESS"
-

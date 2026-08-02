@@ -21,6 +21,7 @@ La prioridad de seguridad en este servicio es sencilla:
 - No secrets hardcoded.
 - No sensitive data in responses or logs.
 - Request tracing via correlation ID.
+- Consumer integration uses short timeout and immediate failure on backend unavailability in the baseline suite.
 
 ---
 
@@ -69,6 +70,7 @@ Recomendado extender con:
 - `sub` identifica al sujeto autenticado.
 - El token no necesita contexto de tenant porque este servicio no es multi-tenant.
 - El backend no debe confiar en datos de entrada para decidir identidad.
+- El consumer no reintenta automaticamente en el caso base de pruebas; la validacion debe fallar rapido y de forma observable.
 
 ---
 
@@ -87,6 +89,7 @@ Pueden quedar publicos solo:
 
 - `/api/v1/health`
 - `/api/v1/health/ready`
+- `/api/v1/auth/token`
 
 Si el alcance final exige proteccion adicional, puede endurecerse sin romper el modelo.
 

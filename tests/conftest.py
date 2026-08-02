@@ -2,7 +2,18 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import get_settings
+from app.repositories.request_repository import repository
 from app.main import app
+from tests.helpers.database import reset_request_repository
+
+
+@pytest.fixture(autouse=True)
+def reset_state():
+    reset_request_repository()
+    get_settings.cache_clear()
+    yield
+    reset_request_repository()
+    get_settings.cache_clear()
 
 
 @pytest.fixture()
@@ -16,4 +27,3 @@ def client(monkeypatch):
     monkeypatch.setenv("JWT_EXP_MINUTES", "60")
     get_settings.cache_clear()
     return TestClient(app)
-

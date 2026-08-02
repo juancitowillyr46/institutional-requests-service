@@ -1,3 +1,6 @@
+import logging
+import os
+import socket
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -5,27 +8,55 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.requests import router as requests_router
 from app.core.config import get_settings
 from app.core.exceptions import invalid_credentials, unauthorized
+from app.core.logging import configure_logging
+from app.middleware.correlation_id import CorrelationIdMiddleware
 
 settings = get_settings()
+configure_logging()
 app = FastAPI(title=settings.app_name)
+app.add_middleware(CorrelationIdMiddleware)
 
 app.include_router(auth_router, prefix=settings.api_prefix)
 app.include_router(requests_router, prefix=settings.api_prefix)
+logger = logging.getLogger("app.main")
 
 
 @app.get("/api/v1/health")
 def health() -> dict:
+    logger.info("health_check_ok", extra={"component": "health", "request_id": "-"})
     return {"status": "ok"}
 
 
 @app.get("/api/v1/health/ready")
 def ready() -> dict:
+    database_host = os.getenv("DATABASE_HOST", "db")
+    database_port = int(os.getenv("DATABASE_PORT", "5432"))
+    try:
+        with socket.create_connection((database_host, database_port), timeout=2):
+            pass
+    except OSError as exc:
+        logger.warning(
+            "readiness_check_failed host=%s port=%s",
+            database_host,
+            database_port,
+            extra={"component": "health", "request_id": "-"},
+        )
+        raise HTTPException(status_code=503, detail={"message": "PostgreSQL no disponible"}) from exc
+
+    logger.info("readiness_check_ok", extra={"component": "health", "request_id": "-"})
     return {"status": "ready"}
 
 
 @app.exception_handler(HTTPException)
 def http_exception_handler(_: Request, exc: HTTPException) -> JSONResponse:
     payload = exc.detail if isinstance(exc.detail, dict) else {"message": str(exc.detail)}
+    request_id = getattr(getattr(_, "state", None), "request_id", "-")
+    logger.warning(
+        "http_exception status=%s code=%s",
+        exc.status_code,
+        payload.get("code", "UNKNOWN"),
+        extra={"component": "errors", "request_id": request_id},
+    )
     return JSONResponse(
         status_code=exc.status_code,
         content={"error": payload},
@@ -35,6 +66,11 @@ def http_exception_handler(_: Request, exc: HTTPException) -> JSONResponse:
 
 @app.exception_handler(Exception)
 def generic_exception_handler(_: Request, __: Exception) -> JSONResponse:
+    request_id = getattr(getattr(_, "state", None), "request_id", "-")
+    logger.exception(
+        "unhandled_exception",
+        extra={"component": "errors", "request_id": request_id},
+    )
     return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
 
 

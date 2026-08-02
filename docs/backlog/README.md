@@ -27,3 +27,7 @@ Este indice organiza el backlog del servicio `institutional-requests-service` po
 - Si una historia cambia de alcance, se actualiza su archivo y no se renombra salvo que cambie el contrato.
 - Si aparecen mejoras no incluidas en el MVP, se registran en una seccion de futuro alcance.
 
+## Trazabilidad de Entrega
+
+- La relacion entre entregables del PDF, epicas y artefactos operativos se mantiene en [`docs/delivery-traceability.md`](../delivery-traceability.md).
+- La validacion de cumplimiento global vive en [`docs/audit-checklist.md`](../audit-checklist.md).

@@ -23,6 +23,8 @@ La prioridad de seguridad en este servicio es sencilla:
 - Request tracing via correlation ID.
 - Consumer integration uses short timeout and immediate failure on backend unavailability in the baseline suite.
 - The API exposes OpenAPI JSON at `/openapi.json` and Swagger UI at `/docs` for contract review.
+- Swagger UI shows an **Authorize** button for Bearer JWT usage on protected endpoints.
+- Swagger UI exposes a bearer auth scheme so the token issued by `POST /api/v1/auth/token` can be pasted once in **Authorize** and then reused by all protected endpoints.
 
 ---
 
@@ -95,6 +97,22 @@ Pueden quedar publicos solo:
 - `/docs`
 
 Si el alcance final exige proteccion adicional, puede endurecerse sin romper el modelo.
+
+### Swagger Usage
+
+1. Request a token with `POST /api/v1/auth/token`.
+2. Open Swagger UI at `/docs`.
+3. Click **Authorize**.
+4. Paste `Bearer <token>`.
+5. Execute protected endpoints without manually pasting the token again on each request.
+
+### Swagger Usage
+
+1. Request a token with `POST /api/v1/auth/token`.
+2. Open Swagger UI at `/docs`.
+3. Click **Authorize**.
+4. Paste `Bearer <token>`.
+5. Run protected endpoints without re-entering the token on each request.
 
 ---
 

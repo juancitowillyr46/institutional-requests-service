@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     app_name: str = "institutional-requests-service"
     api_prefix: str = "/api/v1"
 
+    database_url: str = "postgresql+asyncpg://institutional_requests:institutional_requests@db:5432/institutional_requests"
+
     root_username: str = "root"
     root_password: str = "change-me"
 
@@ -21,4 +23,3 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-

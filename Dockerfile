@@ -7,6 +7,8 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 COPY app ./app
+COPY alembic.ini ./
+COPY alembic ./alembic
 COPY README.md ./
 
 RUN pip install --no-cache-dir --upgrade pip \

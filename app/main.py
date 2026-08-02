@@ -15,10 +15,38 @@ settings = get_settings()
 configure_logging()
 app = FastAPI(title=settings.app_name)
 app.add_middleware(CorrelationIdMiddleware)
+original_openapi = app.openapi
 
 app.include_router(auth_router, prefix=settings.api_prefix)
 app.include_router(requests_router, prefix=settings.api_prefix)
 logger = logging.getLogger("app.main")
+PUBLIC_OPENAPI_PATHS = {"/api/v1/health", "/api/v1/health/ready", "/api/v1/auth/token"}
+
+
+def custom_openapi() -> dict:
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    schema = original_openapi()
+    schema.setdefault("components", {}).setdefault(
+        "securitySchemes",
+        {},
+    )["BearerAuth"] = {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+    }
+    for path, operations in schema.get("paths", {}).items():
+        if path in PUBLIC_OPENAPI_PATHS:
+            continue
+        for operation in operations.values():
+            if isinstance(operation, dict):
+                operation.setdefault("security", [{"BearerAuth": []}])
+    app.openapi_schema = schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi
 
 
 @app.get("/api/v1/health")

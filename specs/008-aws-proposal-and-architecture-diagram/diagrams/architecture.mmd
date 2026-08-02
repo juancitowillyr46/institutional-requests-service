@@ -1,0 +1,22 @@
+flowchart LR
+  U[Usuario / Revisor] --> H[ALB HTTPS]
+  H --> B[Backend API]
+  H --> C[Consumer]
+  B --> S[(Secrets Manager)]
+  C --> S
+  B --> L[CloudWatch Logs]
+  C --> L
+  B --> R[(RDS PostgreSQL privado)]
+  C --> R
+
+  subgraph Publica[Zona pública]
+    H
+  end
+
+  subgraph Privada[Zona privada]
+    B
+    C
+    R
+    S
+    L
+  end

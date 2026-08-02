@@ -14,7 +14,7 @@ Este servicio centraliza el ciclo de vida de solicitudes institucionales y demue
 - persistencia en PostgreSQL,
 - validacion con Pydantic,
 - acceso a datos con SQLAlchemy,
-- consumer con reintentos,
+- consumer de integración que obtiene JWT y consume endpoints protegidos,
 - health checks,
 - logs visibles por Docker Compose,
 - documentacion tecnica para sustentacion.
@@ -45,7 +45,7 @@ La solucion sigue una arquitectura en capas:
 - `domain` centraliza el modelo del negocio.
 - `schemas` define contratos Pydantic.
 - `core` concentra configuracion, logging y excepciones.
-- `consumer` simula el sistema externo.
+- `consumer` simula el sistema externo y valida la integración end-to-end.
 
 Documentacion relacionada:
 
@@ -70,6 +70,8 @@ Principios:
 - logs sin informacion sensible.
 
 El flujo de autenticacion se realiza con un usuario root definido por variables de entorno y un endpoint de emision de token.
+
+El consumer usa `urllib` con timeout corto y falla de forma inmediata sin reintentos automáticos.
 
 Referencia: [docs/security.md](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
 
@@ -126,6 +128,33 @@ $ docker compose logs -f api
 api  | INFO  Starting institutional-requests-service
 api  | INFO  Waiting for PostgreSQL health
 api  | INFO  Uvicorn running on http://0.0.0.0:8000
+```
+
+### Consumer Validation
+
+```bash
+curl http://localhost:8001
+```
+
+Salida esperada de ejemplo:
+
+```json
+{
+  "status": "ok",
+  "detail": "consumer_completed",
+  "protected_status": 200,
+  "protected_body": {
+    "data": [],
+    "meta": {
+      "page": 1,
+      "per_page": 20,
+      "total": 0,
+      "total_pages": 1,
+      "has_next": false,
+      "has_prev": false
+    }
+  }
+}
 ```
 
 ---

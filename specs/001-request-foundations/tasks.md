@@ -9,7 +9,7 @@
 **Propósito**: Preparar el espacio de trabajo de la spec y mantenerlo alineado con la documentación canónica.
 
 - [ ] T001 Confirmar la estructura del directorio de la spec en `specs/001-request-foundations/` y verificar que existan `spec.md`, `plan.md`, `research.md`, `data-model.md`, `quickstart.md` y `contracts/`.
-- [ ] T002 Sincronizar los metadatos de la feature en `.specify/feature.json` con el directorio canónico `specs/001-request-foundations`.
+- [ ] T002 Sincronizar los metadatos de la feature en `.specify/feature.json` con el directorio canónico `specs/EP-001-initial-specification`.
 
 ---
 

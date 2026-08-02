@@ -21,7 +21,7 @@
 **Purpose**: Preparar la base compartida para autenticación y protección de endpoints.
 
 - [x] T001 Crear la estructura del feature en `specs/003-authentication-and-authorization/` y verificar que existan `spec.md`, `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/` y `tasks.md`.
-- [x] T002 Sincronizar `.specify/feature.json` con el directorio canónico `specs/003-authentication-and-authorization`.
+- [x] T002 Sincronizar `.specify/feature.json` con el directorio canónico `specs/EP-009-authentication-and-authorization`.
 - [x] T003 Actualizar `docs/security.md`, `docs/architecture.md` y `README.md` para reflejar el flujo de autenticación root + JWT que protege la API de negocio.
 
 ---

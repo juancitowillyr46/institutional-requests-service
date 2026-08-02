@@ -21,7 +21,7 @@
 **Purpose**: Preparar la base de entrega local y documentar el stack ejecutable.
 
 - [X] T001 Confirmar la estructura del feature en `specs/007-containerization-and-delivery/` y verificar que existan `spec.md`, `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/` y `tasks.md`.
-- [X] T002 Sincronizar `.specify/feature.json` con el directorio canónico `specs/007-containerization-and-delivery`.
+- [X] T002 Sincronizar `.specify/feature.json` con el directorio canónico `specs/EP-007-containerization-and-delivery`.
 - [X] T003 Actualizar `README.md`, `docs/architecture.md` y `docs/contracts/api-reference.md` para reflejar el flujo container-first y el comando único de ejecución.
 
 ---

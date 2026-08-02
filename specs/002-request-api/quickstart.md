@@ -26,4 +26,3 @@ Validar la primera API operativa del servicio de extremo a extremo.
 - La respuesta es consistente en todos los endpoints.
 - JWT protege los endpoints de negocio.
 - EP-001 se respeta como contrato base sin redefinirlo.
-

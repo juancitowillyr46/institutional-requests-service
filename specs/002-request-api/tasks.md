@@ -9,7 +9,7 @@
 **Propósito**: Preparar la estructura base para la primera API operativa del servicio.
 
 - [x] T001 Confirmar la estructura del feature en `specs/002-request-api/` y verificar que existan `spec.md`, `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/` y `tasks.md`.
-- [x] T002 Sincronizar el feature metadata en `.specify/feature.json` con el directorio canónico `specs/002-request-api`.
+- [x] T002 Sincronizar el feature metadata en `.specify/feature.json` con el directorio canónico `specs/EP-002-request-api`.
 - [x] T003 Revisar y ajustar la referencia de la API base en `docs/contracts/api-reference.md` para que la épica de solicitudes tenga una fuente operativa clara.
 
 ---

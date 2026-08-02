@@ -206,17 +206,17 @@ El servicio consumidor aplicara:
 La solucion estara compuesta por:
 
 ```text
-backend-api
+api
 consumer
-postgres
+db
 ```
 
 Cada servicio tendra su propio contenedor y su propia configuracion de entorno.
 
 ### Imagenes
 
-- `institutional-requests-api`
-- `institutional-requests-consumer`
+- `api`
+- `consumer`
 - `postgres:16`
 
 ### Comando Canonico de Ejecucion

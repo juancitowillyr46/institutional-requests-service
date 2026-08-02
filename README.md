@@ -83,12 +83,18 @@ La solucion debe iniciar con:
 docker compose up --build
 ```
 
+Servicios esperados:
+
+- `db` expone PostgreSQL en `5432`
+- `api` expone la API en `8000`
+- `consumer` expone el servicio de apoyo en `8001`
+
 El flujo esperado es:
 
 1. PostgreSQL inicia.
-2. Backend aplica migraciones o inicializacion.
+2. Backend espera la disponibilidad de la base.
 3. API expone health checks y endpoints.
-4. Consumer ejecuta solicitudes de prueba.
+4. Consumer ejecuta su flujo de apoyo.
 5. Logs visibles con:
 
 ```bash
@@ -110,16 +116,16 @@ docker compose exec api alembic upgrade head
 ```text
 $ docker compose ps
 NAME                                 IMAGE                              COMMAND                  SERVICE   STATUS          PORTS
-institutional-requests-api-1         institutional-requests-api         "uvicorn app.main:..."   api       Up 12 seconds   0.0.0.0:8000->8000/tcp
-institutional-requests-consumer-1     institutional-requests-consumer    "python -m consumer"     consumer  Up 10 seconds
-institutional-requests-postgres-1     postgres:16                        "docker-entrypoint..."   db        Up 12 seconds   0.0.0.0:5432->5432/tcp
+institutional-requests-api           institutional-requests-api         "uvicorn app.main:..."  api       Up 12 seconds   0.0.0.0:8000->8000/tcp
+institutional-requests-consumer      institutional-requests-consumer    "python -m consumer"     consumer  Up 10 seconds   0.0.0.0:8001->8001/tcp
+institutional-requests-db            postgres:16                        "docker-entrypoint..."   db        Up 12 seconds   0.0.0.0:5432->5432/tcp
 ```
 
 ```text
 $ docker compose logs -f api
-api-1  | INFO  Starting institutional-requests-service
-api-1  | INFO  Running database migrations
-api-1  | INFO  Uvicorn running on http://0.0.0.0:8000
+api  | INFO  Starting institutional-requests-service
+api  | INFO  Waiting for PostgreSQL health
+api  | INFO  Uvicorn running on http://0.0.0.0:8000
 ```
 
 ---

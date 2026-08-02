@@ -73,6 +73,8 @@ El flujo de autenticacion se realiza con un usuario root definido por variables 
 
 El consumer usa `urllib` con timeout corto y falla de forma inmediata sin reintentos automáticos.
 
+La API publica el contrato OpenAPI de FastAPI en `/openapi.json` y la interfaz Swagger UI en `/docs`.
+
 Referencia: [docs/security.md](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
 
 ---

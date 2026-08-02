@@ -28,12 +28,12 @@ La API del servicio `institutional-requests-service` sera una REST API versionad
 
 ### Success
 
-Las respuestas exitosas usaran este formato:
+Las respuestas exitosas usaran el payload del recurso directamente, sin wrapper adicional obligatorio:
 
 ```json
 {
-  "data": {},
-  "meta": {}
+  "id": "uuid",
+  "external_id": "REQ-0001"
 }
 ```
 
@@ -91,8 +91,8 @@ X-Request-Id: {optional-correlation-id}
 ## Naming Convention
 
 - Query params: `snake_case`.
-- Request bodies: `camelCase`.
-- Responses JSON: `camelCase`.
+- Request bodies: `snake_case`.
+- Responses JSON: `snake_case`.
 
 ---
 
@@ -108,8 +108,8 @@ Campos soportados:
 
 - `page`
 - `per_page`
-- `sort`
-- `direction`
+
+Nota: filtros adicionales no se consideran parte del contrato base hasta que exista una historia que los documente e implemente.
 
 ---
 
@@ -141,7 +141,7 @@ GET /api/v1/requests?status=RECEIVED&request_type=TECHNICAL_SUPPORT&priority=HIG
 
 ### Tenant Behavior
 
-Este servicio no usa `academy_id` porque el dominio no es multi-tenant.
+Este servicio no usa `academy_id` ni claims de tenant porque el dominio no es multi-tenant.
 
 ---
 
@@ -154,4 +154,3 @@ Los recursos base que deben quedar claros desde el inicio son:
 - `request-types`
 - `request-statuses`
 - `request-priorities`
-

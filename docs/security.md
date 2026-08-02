@@ -22,6 +22,7 @@ La prioridad de seguridad en este servicio es sencilla:
 - No sensitive data in responses or logs.
 - Request tracing via correlation ID.
 - Consumer integration uses short timeout and immediate failure on backend unavailability in the baseline suite.
+- The API exposes OpenAPI JSON at `/openapi.json` and Swagger UI at `/docs` for contract review.
 
 ---
 
@@ -90,6 +91,8 @@ Pueden quedar publicos solo:
 - `/api/v1/health`
 - `/api/v1/health/ready`
 - `/api/v1/auth/token`
+- `/openapi.json`
+- `/docs`
 
 Si el alcance final exige proteccion adicional, puede endurecerse sin romper el modelo.
 

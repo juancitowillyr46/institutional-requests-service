@@ -20,6 +20,7 @@ Los listados que alimentan tablas o grids usan:
 
 - `data` como arreglo de DTOs resumidos
 - `meta` con informacion de paginacion
+- `auth_subject` en `meta` para trazabilidad del listado autenticado
 
 Ejemplo:
 
@@ -105,13 +106,7 @@ GET /api/v1/health
 Respuesta:
 
 ```json
-{
-  "data": {
-    "status": "ok",
-    "service": "institutional-requests-service"
-  },
-  "meta": {}
-}
+{ "status": "ok" }
 ```
 
 Example command:
@@ -123,7 +118,7 @@ curl -s http://localhost:8000/api/v1/health
 Example output:
 
 ```json
-{"data":{"status":"ok","service":"institutional-requests-service"},"meta":{}}
+{"status":"ok"}
 ```
 
 #### Readiness
@@ -135,13 +130,7 @@ GET /api/v1/health/ready
 Respuesta:
 
 ```json
-{
-  "data": {
-    "status": "ready",
-    "database": "up"
-  },
-  "meta": {}
-}
+{ "status": "ready" }
 ```
 
 Example command:
@@ -153,7 +142,7 @@ curl -s http://localhost:8000/api/v1/health/ready
 Example output:
 
 ```json
-{"data":{"status":"ready","database":"up"},"meta":{}}
+{"status":"ready"}
 ```
 
 ### Requests
@@ -176,10 +165,10 @@ Request:
 
 ```json
 {
-  "externalId": "REQ-0001",
-  "requestType": "TECHNICAL_SUPPORT",
-  "requesterName": "Juan Perez",
-  "requesterEmail": "juan@example.com",
+  "external_id": "REQ-0001",
+  "request_type": "TECHNICAL_SUPPORT",
+  "requester_name": "Juan Perez",
+  "requester_email": "juan@example.com",
   "description": "Problema de acceso a la plataforma",
   "priority": "HIGH"
 }
@@ -192,10 +181,10 @@ curl -X POST http://localhost:8000/api/v1/requests \
   -H "Authorization: Bearer ${JWT_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "externalId": "REQ-0001",
-    "requestType": "TECHNICAL_SUPPORT",
-    "requesterName": "Juan Perez",
-    "requesterEmail": "juan@example.com",
+    "external_id": "REQ-0001",
+    "request_type": "TECHNICAL_SUPPORT",
+    "requester_name": "Juan Perez",
+    "requester_email": "juan@example.com",
     "description": "Problema de acceso a la plataforma",
     "priority": "HIGH"
   }'
@@ -205,19 +194,16 @@ Example output:
 
 ```json
 {
-  "data": {
-    "id": "3f0f3c8d-7c8d-4f10-aad4-2b6d6c3d8c3a",
-    "externalId": "REQ-0001",
-    "requestType": "TECHNICAL_SUPPORT",
-    "requesterName": "Juan Perez",
-    "requesterEmail": "juan@example.com",
-    "description": "Problema de acceso a la plataforma",
-    "priority": "HIGH",
-    "status": "RECEIVED",
-    "createdAt": "2026-08-01T12:00:00Z",
-    "updatedAt": "2026-08-01T12:00:00Z"
-  },
-  "meta": {}
+  "id": "3f0f3c8d-7c8d-4f10-aad4-2b6d6c3d8c3a",
+  "external_id": "REQ-0001",
+  "request_type": "TECHNICAL_SUPPORT",
+  "requester_name": "Juan Perez",
+  "requester_email": "juan@example.com",
+  "description": "Problema de acceso a la plataforma",
+  "priority": "HIGH",
+  "status": "RECEIVED",
+  "created_at": "2026-08-01T12:00:00Z",
+  "updated_at": "2026-08-01T12:00:00Z"
 }
 ```
 
@@ -225,26 +211,23 @@ Response:
 
 ```json
 {
-  "data": {
-    "id": "uuid",
-    "externalId": "REQ-0001",
-    "requestType": "TECHNICAL_SUPPORT",
-    "requesterName": "Juan Perez",
-    "requesterEmail": "juan@example.com",
-    "description": "Problema de acceso a la plataforma",
-    "priority": "HIGH",
-    "status": "RECEIVED",
-    "createdAt": "2026-08-01T12:00:00Z",
-    "updatedAt": "2026-08-01T12:00:00Z"
-  },
-  "meta": {}
+  "id": "uuid",
+  "external_id": "REQ-0001",
+  "request_type": "TECHNICAL_SUPPORT",
+  "requester_name": "Juan Perez",
+  "requester_email": "juan@example.com",
+  "description": "Problema de acceso a la plataforma",
+  "priority": "HIGH",
+  "status": "RECEIVED",
+  "created_at": "2026-08-01T12:00:00Z",
+  "updated_at": "2026-08-01T12:00:00Z"
 }
 ```
 
 #### List Requests
 
 ```http
-GET /api/v1/requests?page=1&per_page=20&status=RECEIVED
+GET /api/v1/requests?page=1&per_page=20
 ```
 
 Headers:
@@ -257,7 +240,7 @@ Accept: application/json
 Example command:
 
 ```bash
-curl -s "http://localhost:8000/api/v1/requests?page=1&per_page=20&status=RECEIVED" \
+curl -s "http://localhost:8000/api/v1/requests?page=1&per_page=20" \
   -H "Authorization: Bearer ${JWT_TOKEN}"
 ```
 

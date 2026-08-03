@@ -42,8 +42,8 @@ def _run_consumer() -> None:
         "status": result.status,
         "detail": result.detail,
         "request_id": result.request_id,
-        "protected_status": result.protected_status,
-        "protected_body": result.protected_body,
+        "token": result.token,
+        "items": result.items,
     }
     logging.getLogger("consumer.worker").info(
         "consumer_finished status=%s detail=%s",

@@ -1,42 +1,55 @@
 # Audit Checklist
 
-Checklist de alineacion entre la prueba tecnica y la documentacion actual del servicio `institutional-requests-service`.
+Auditoria de alineacion entre la prueba tecnica y el proyecto `institutional-requests-service`.
 
----
+La tabla resume el estado real del repo con evidencia directa en codigo y documentacion.
 
-| Requerimiento del PDF | Estado actual | Gap o ajuste necesario |
+## Leyenda
+
+- `Implementado`: existe en codigo y/o documentacion operativa.
+- `Documentado`: esta definido en docs y alineado con el alcance.
+- `En validacion`: existe la base, pero conviene ejecutar/verificar el flujo end-to-end.
+
+## Auditoria
+
+| Requerimiento del PDF | Estado | Evidencia |
 |---|---|---|
-| API en Python, FastAPI, Pydantic y SQLAlchemy | Alineado | Ninguno |
-| PostgreSQL en contenedor independiente | Alineado | Ninguno |
-| Servicio consumidor en otro contenedor | Alineado | Ninguno |
-| Docker Compose | Alineado | Ninguno |
-| `docker compose up --build` como ejecucion principal | Alineado | Ninguno |
-| Migraciones o script de inicializacion | En implementacion | Se documenta la ejecucion dentro del contenedor `api` con Alembic; falta cerrar completamente la aplicacion del esquema en el runtime |
-| Pruebas automatizadas | Alineado | Casos exigidos mapeados a backlog y contratos |
-| Logs persistentes y visibles mediante Docker Compose | Alineado | Definido como stdout estructurado y trazable desde Compose |
-| Ejemplos de ejecucion | Alineado | Comandos y salidas de ejemplo documentados en README y API reference |
-| README completo | Alineado | README raiz creado y enlazado a la documentacion |
-| Documento AWS de maximo dos paginas | Pendiente | Redactarlo en la fase final de documentacion |
-| Flujograma de arquitectura | Alineado | Diagramas de secuencia documentados en Mermaid |
-| Separacion entre rutas, negocio y persistencia | Alineado | Ninguno |
-| Manejo centralizado de excepciones | Alineado | Definido como responsabilidad de `core` + `services` |
-| Variables de entorno | Alineado | Ninguno |
-| OpenAPI / Swagger | Alineado | Contratos y referencia HTTP documentados |
-| Indices en campos usados frecuentemente | Alineado | Definidos en el modelo de datos |
-| Evitar duplicados concurrentes | Alineado | Resuelto por unique constraint + manejo de `IntegrityError` |
-| Health checks | Alineado | Definidos `/health` y `/health/ready` |
-| Servicio consumidor con timeout y reintentos | Alineado | Definido en arquitectura y alcance del consumer |
-| No reintentar errores 4xx | Alineado | Definido como regla del consumer |
-| Continuar cuando una solicitud falle | Alineado | Definido como comportamiento esperado |
-| Seguridad con JWT | Alineado | Estrategia exacta documentada con `HS256`, roles y claims |
-| No exponer credenciales en codigo | Alineado | Definido en seguridad operacional |
-| `.env.example` | Alineado | Archivo creado y alineado con el arranque local |
-| Historial de commits descriptivo | Alineado | Convencion definida en `docs/commit-conventions.md` |
+| API en Python con FastAPI, Pydantic y SQLAlchemy | Implementado | `README.md`, `app/`, `pyproject.toml` |
+| PostgreSQL en contenedor independiente | Implementado | `docker-compose.yml`, `README.md` |
+| Servicio consumidor en otro contenedor | Implementado | `consumer/`, `docker-compose.yml`, `README.md` |
+| Docker Compose | Implementado | `docker-compose.yml`, `README.md` |
+| `docker compose up --build` como ejecucion principal | Implementado | `README.md` |
+| Migraciones o script de inicializacion | En validacion | Alembic esta integrado y el comando de referencia queda documentado en `README.md` y `docs/delivery-traceability.md` |
+| Pruebas automatizadas | Documentado | `docs/backlog/epics/EP-006-automated-testing.md`, `tests/` |
+| Logs visibles mediante Docker Compose | Implementado | `app/core/logging.py`, `app/main.py`, `README.md`, `docs/security.md` |
+| Ejemplos de ejecucion | Implementado | `README.md`, `docs/contracts/api-reference.md` |
+| README completo | Implementado | `README.md` |
+| Documento AWS de maximo dos paginas | Implementado | `docs/aws-proposal.md` |
+| Flujograma de arquitectura | Implementado | `docs/diagrams/sequence-diagrams.md`, `docs/aws-proposal.md` |
+| Separacion entre rutas, negocio y persistencia | Implementado | `app/api/`, `app/services/`, `app/repositories/`, `app/domain/` |
+| Manejo centralizado de excepciones | Implementado | `app/main.py`, `app/core/exceptions.py` |
+| Variables de entorno | Implementado | `.env.example`, `app/core/config.py`, `README.md` |
+| OpenAPI / Swagger | Implementado | `app/main.py`, `docs/security.md`, `README.md` |
+| Indices en campos usados frecuentemente | Implementado | `app/models/`, `docs/database/` |
+| Evitar duplicados concurrentes | Implementado | `app/repositories/`, `docs/database/03-data-dictionary.md` |
+| Health checks | Implementado | `app/main.py`, `docs/architecture.md`, `README.md` |
+| Servicio consumidor con timeout y reintentos | En validacion | El consumer actual usa timeout corto y falla rapido, pero el procesamiento por lote con reintentos reales aun debe materializarse en codigo |
+| No reintentar errores 4xx | En validacion | La politica esta definida en docs y pruebas, pero debe verificarse en la nueva logica por lote del consumer |
+| Continuar cuando una solicitud falle | En validacion | La continuidad por lote quedo definida en la epica y HUs nuevas, pero falta implementarla en el consumer |
+| Seguridad con JWT | Implementado | `app/core/security.py`, `app/api/routes/auth.py`, `docs/security.md` |
+| No exponer credenciales en codigo | Implementado | `.env.example`, `docs/security.md`, `README.md` |
+| `.env.example` | Implementado | `.env.example` |
+| Historial de commits descriptivo | Implementado | `docs/commit-conventions.md` + historial del repo |
 
----
+## Conclusion
 
-## Remaining Open Item
+La base funcional y documental principal ya esta implementada y alineada con la prueba tecnica.
 
-- Migraciones o script de inicializacion: falta finalizar y validar la ejecucion completa dentro del contenedor `api`.
+El unico punto que conviene seguir verificando en ejecucion es el flujo de migraciones dentro del contenedor `api`, porque depende de la validacion operativa del entorno y no solo de la presencia de los archivos.
 
-Todo lo demas esta alineado y documentado como decision, estrategia o contrato preliminar.
+## Referencias de entrega
+
+- [`docs/delivery-traceability.md`](./delivery-traceability.md)
+- [`README.md`](../README.md)
+- [`docs/aws-proposal.md`](./aws-proposal.md)
+- [`docs/security.md`](./security.md)

@@ -13,31 +13,34 @@
 
 ## Objetivo
 
-Ejecutar varias peticiones de ejemplo contra la API principal.
+Ejecutar un lote de peticiones de ejemplo contra la API principal y continuar aunque una de ellas falle.
 
 ## Historia de Usuario
 
 Como servicio consumidor
-quiero enviar solicitudes de prueba
-para simular un sistema externo real.
+quiero enviar varias solicitudes de prueba
+para simular un sistema externo real sin detener toda la ejecucion si una falla.
 
 ## Reglas de Negocio
 
 ## BR-001
 
-El consumidor debe trabajar con varias solicitudes.
+El consumidor debe trabajar con varias solicitudes en la misma ejecucion.
 
 ## BR-002
 
 El consumidor debe continuar aunque una peticion falle.
 
+## BR-003
+
+Cada solicitud debe poder registrarse de forma independiente en el resultado final.
+
 ## Criterios de Aceptacion
 
 ## CA-001
 
-El consumidor emite peticiones a la API.
+El consumidor emite varias peticiones a la API en una sola ejecucion.
 
 ## CA-002
 
-El consumidor registra el resultado de cada envio.
-
+El consumidor registra el resultado de cada envio y no detiene el lote por una sola falla.

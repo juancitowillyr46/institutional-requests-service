@@ -19,7 +19,7 @@ def test_consumer_run_returns_request_id_and_status(monkeypatch):
     def fake_urlopen(request, timeout):
         if request.full_url.endswith("/auth/token"):
             return DummyResponse(b'{"access_token":"jwt","token_type":"Bearer","expires_in":3600}')
-        return DummyResponse(b'{"data":[],"meta":{"total":0}}')
+        return DummyResponse(b'{"id":"req-1","status":"RECEIVED"}')
 
     monkeypatch.setattr("consumer.client.urlopen", fake_urlopen)
 
@@ -28,4 +28,5 @@ def test_consumer_run_returns_request_id_and_status(monkeypatch):
 
     assert result.status == "ok"
     assert result.request_id
-    assert result.protected_status == 200
+    assert result.items
+    assert result.items[0]["create_status"] == 200

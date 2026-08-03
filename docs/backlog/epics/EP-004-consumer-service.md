@@ -2,49 +2,50 @@
 
 ## Objetivo
 
-Construir un servicio contenedor que simule un sistema externo y ejerza la API principal con reintentos y control de fallos.
+Construir un servicio contenedor independiente que actue como sistema externo de apoyo, procese un lote de solicitudes de prueba contra la API principal y demuestre resiliencia operativa ante fallos temporales sin detener toda la ejecucion.
 
 ## Problema que Resuelve
 
-La prueba exige demostrar integracion realista y resiliencia ante errores temporales sin interrumpir la ejecucion completa.
+La prueba exige demostrar integracion realista entre un consumidor externo y la API principal, con control de timeout, reintentos y continuidad de ejecucion cuando una solicitud falla.
 
 ## Valor de Negocio
 
-Permite validar el contrato del backend y probar el comportamiento ante carga y errores.
+Permite validar el contrato del backend desde un cliente independiente, observar la respuesta ante errores y comprobar que la solucion funciona como stack integrado.
 
 ## Actores
 
-Servicio externo simulado
-API de solicitudes
+- Servicio externo simulado
+- API de solicitudes
 
 ## Dominios Involucrados
 
-Consumer
-Request
+- Consumer
+- Request
 
 ## Reglas de Negocio Relacionadas
 
-- El consumidor debe enviar varias solicitudes.
-- Debe consultar posteriormente su estado.
-- Debe registrar el resultado de cada intento.
-- Debe reintentar errores temporales.
-- No debe reintentar errores 4xx.
+- El consumidor debe enviar varias solicitudes en una sola ejecucion.
+- Cada solicitud debe procesarse de forma independiente.
+- El consumidor debe consultar posteriormente el estado de la solicitud cuando la operacion haya sido exitosa.
+- El consumidor debe registrar el resultado de cada peticion.
+- El consumidor debe configurar timeout y numero maximo de reintentos.
+- El consumidor debe reintentar errores temporales, como errores de conexion o respuestas 5xx.
+- El consumidor no debe reintentar errores definitivos, como respuestas 4xx.
+- El consumidor debe continuar su ejecucion aunque una solicitud falle.
 
 ## Flujo de Negocio
 
-1. El consumidor prepara una lista de solicitudes.
-2. Envía cada solicitud a la API.
-3. Si hay error temporal, reintenta segun politica.
-4. Si la solicitud se crea, consulta el estado.
-5. Registra el resultado final.
+1. El consumidor prepara un lote de solicitudes de ejemplo.
+2. Para cada solicitud, ejecuta el envio contra la API.
+3. Si ocurre un fallo temporal, reintenta segun la politica configurada.
+4. Si la solicitud se crea correctamente, consulta su estado posterior.
+5. Registra el resultado de cada peticion y continua con la siguiente.
 
-## Historias Candidatas
+## Historias de Usuario
 
-- Enviar solicitudes de prueba a la API.
-- Reintentar fallos temporales con timeout configurable.
-- No reintentar errores definitivos.
-- Consultar posteriormente el estado de la solicitud.
-- Registrar el resultado de cada peticion.
+- [HU-001 Enviar solicitudes de prueba](../stories/EP-004-consumer-service/HU-001-enviar-solicitudes-de-prueba.md)
+- [HU-002 Configurar timeout y reintentos](../stories/EP-004-consumer-service/HU-002-timeout-y-reintentos.md)
+- [HU-003 Consultar estado y registrar resultados](../stories/EP-004-consumer-service/HU-003-consultar-estado-y-registrar-resultados.md)
 
 ## Base Tecnica de Referencia
 
@@ -55,7 +56,8 @@ Request
 ## Metricas de Exito
 
 - Ejecucion continua aunque una solicitud falle.
-- Trazabilidad por intento.
+- Trazabilidad por intento y por solicitud.
+- Cada peticion queda con resultado observable.
 
 ## Fuera de Alcance
 
@@ -64,7 +66,7 @@ Request
 
 ## Preguntas Abiertas
 
-- ¿El consumidor trabajara con data fija o leera un archivo de ejemplo?
+- El lote de solicitudes de prueba puede definirse fijo en el codigo o parametrizable por configuracion.
 
 ## MVP
 
@@ -73,4 +75,3 @@ Si.
 ## Estado
 
 Pendiente.
-

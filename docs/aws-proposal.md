@@ -6,6 +6,8 @@ Esta propuesta describe cómo evolucionar el servicio Institutional Requests Ser
 
 ## Propuesta
 
+El frontend se asume como un cliente existente o futuro dentro del ecosistema, no como un entregable de esta prueba. La propuesta describe como el backend se integra con ese frontend mediante un punto de entrada controlado, autenticacion JWT y politicas de red seguras.
+
 La solución debe desplegarse con una entrada segura única mediante **ALB** sobre HTTPS. Desde ese punto de entrada, el tráfico se enruta hacia el backend y el servicio consumidor, ambos en una zona privada. La base de datos debe permanecer privada y separada de la exposición pública.
 
 La arquitectura sugerida es simple y defendible:
@@ -25,6 +27,8 @@ La ruta pública se resuelve por DNS hacia un **WAF** delante del ALB cuando se 
 
 La entrada pública usa un **listener HTTPS** con certificado administrado por AWS y reglas simples de enrutamiento: la API va al backend, los health checks validan los target groups y PostgreSQL nunca se expone. El consumer queda como servicio privado de apoyo.
 
+Los **target groups** deben separarse por servicio para aislar backend y consumer, y cada uno debe tener health checks propios antes de recibir trafico productivo.
+
 La autenticación del frontend y entre servicios sigue el modelo JWT ya definido. El frontend consume la API a través del punto de entrada controlado y recibe/usa el token emitido por el backend. Entre servicios, el acceso se mantiene en red privada y con credenciales administradas. La entrada pública debe incluir **CORS** restringido y **rate limiting** en el borde.
 
 Reglas de acceso:
@@ -36,6 +40,8 @@ Reglas de acceso:
 - secretos nunca viajan en imágenes Docker ni en variables públicas del repositorio.
 
 La observabilidad debe centralizarse con **CloudWatch Logs** y métricas mínimas para latencia, 4xx/5xx, health checks y disponibilidad de base. La propuesta también debe dejar claro el uso de un registry administrado para imágenes, despliegue por versión y reversión, sin diseñar un pipeline completo.
+
+La estrategia de escalabilidad y despliegue puede resolverse con servicios versionados en ECS, aumento/disminucion de tareas segun demanda y despliegues blue/green o rolling update para habilitar reversión controlada.
 
 Servicios y función:
 
@@ -53,7 +59,8 @@ La propuesta también debe dejar claro que los servicios backend pueden incorpor
 
 ```mermaid
 flowchart LR
-  U[Usuario / Revisor] --> H[ALB HTTPS]
+  U[Usuario / Revisor] --> F[Frontend existente]
+  F -->|HTTPS + Token| H[ALB HTTPS]
   H --> B[Backend API]
   H --> C[Consumer]
   B --> S[(Secrets Manager)]
@@ -64,6 +71,7 @@ flowchart LR
   C --> R
 
   subgraph Publica[Zona pública]
+    F
     H
   end
 

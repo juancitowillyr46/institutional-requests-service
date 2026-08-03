@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from time import perf_counter
 from dataclasses import asdict, dataclass
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -24,6 +25,7 @@ class BatchItemResult:
     status_body: dict[str, Any] | None = None
     error: str | None = None
     attempts: int = 0
+    duration_ms: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,10 +96,48 @@ class ConsumerClient:
         last_error: Exception | None = None
         attempts = self._max_retries + 1
         for attempt in range(1, attempts + 1):
+            started_at = perf_counter()
             try:
-                return self._request_json(request)
+                status, body = self._request_json(request)
+                duration_ms = round((perf_counter() - started_at) * 1000, 2)
+                print(
+                    json.dumps(
+                        {
+                            "level": "INFO",
+                            "service": "institutional-requests-consumer",
+                            "component": "consumer",
+                            "request_id": self._request_id,
+                            "method": request.get_method(),
+                            "endpoint": request.full_url,
+                            "status": status,
+                            "duration_ms": duration_ms,
+                            "attempt": attempt,
+                            "error": None,
+                        },
+                        ensure_ascii=False,
+                    )
+                )
+                return status, body
             except (HTTPError, URLError) as exc:
                 last_error = exc
+                duration_ms = round((perf_counter() - started_at) * 1000, 2)
+                print(
+                    json.dumps(
+                        {
+                            "level": "WARNING" if attempt < attempts and self._should_retry(exc) else "ERROR",
+                            "service": "institutional-requests-consumer",
+                            "component": "consumer",
+                            "request_id": self._request_id,
+                            "method": request.get_method(),
+                            "endpoint": request.full_url,
+                            "status": getattr(exc, "code", None),
+                            "duration_ms": duration_ms,
+                            "attempt": attempt,
+                            "error": f"{type(exc).__name__}:{getattr(exc, 'reason', getattr(exc, 'code', 'unknown'))}",
+                        },
+                        ensure_ascii=False,
+                    )
+                )
                 if not self._should_retry(exc) or attempt == attempts:
                     raise
         assert last_error is not None
@@ -161,6 +201,7 @@ class ConsumerClient:
         results: list[dict[str, Any]] = []
         for spec in self._batch:
             item_result = BatchItemResult(external_id=spec.external_id)
+            item_started = perf_counter()
             try:
                 create_status, create_body = self.create_request(token_response.access_token, spec)
                 item_result = BatchItemResult(
@@ -190,6 +231,16 @@ class ConsumerClient:
                     external_id=spec.external_id,
                     error=f"connection_error:{exc.reason}",
                 )
+            item_result = BatchItemResult(
+                external_id=item_result.external_id,
+                create_status=item_result.create_status,
+                create_body=item_result.create_body,
+                status_status=item_result.status_status,
+                status_body=item_result.status_body,
+                error=item_result.error,
+                attempts=item_result.attempts,
+                duration_ms=round((perf_counter() - item_started) * 1000, 2),
+            )
 
             results.append(
                 {
@@ -197,6 +248,7 @@ class ConsumerClient:
                     "create_status": item_result.create_status,
                     "status_status": item_result.status_status,
                     "error": item_result.error,
+                    "duration_ms": item_result.duration_ms,
                 }
             )
 

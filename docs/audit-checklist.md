@@ -19,8 +19,8 @@ La tabla resume el estado real del repo con evidencia directa en codigo y docume
 | Servicio consumidor en otro contenedor | Implementado | `consumer/`, `docker-compose.yml`, `README.md` |
 | Docker Compose | Implementado | `docker-compose.yml`, `README.md` |
 | `docker compose up --build` como ejecucion principal | Implementado | `README.md` |
-| Migraciones o script de inicializacion | En validacion | Alembic esta integrado y el comando de referencia queda documentado en `README.md` y `docs/delivery-traceability.md` |
-| Pruebas automatizadas | Documentado | `docs/backlog/epics/EP-006-automated-testing.md`, `tests/` |
+| Migraciones o script de inicializacion | Implementado | Alembic integrado en `app/alembic/`, `app/alembic.ini`, `docker-compose.yml`; comando de referencia documentado en `README.md` y `docs/delivery-traceability.md` |
+| Pruebas automatizadas | Implementado | Hay cobertura para creacion valida, rechazo de datos invalidos, duplicados, consulta existente e inexistente, actualizacion de estado y health checks en `tests/` |
 | Logs visibles mediante Docker Compose | Implementado | `app/core/logging.py`, `app/main.py`, `README.md`, `docs/security.md` |
 | Ejemplos de ejecucion | Implementado | `README.md`, `docs/contracts/api-reference.md` |
 | README completo | Implementado | `README.md` |
@@ -29,13 +29,13 @@ La tabla resume el estado real del repo con evidencia directa en codigo y docume
 | Separacion entre rutas, negocio y persistencia | Implementado | `app/api/`, `app/services/`, `app/repositories/`, `app/domain/` |
 | Manejo centralizado de excepciones | Implementado | `app/main.py`, `app/core/exceptions.py` |
 | Variables de entorno | Implementado | `.env.example`, `app/core/config.py`, `README.md` |
-| OpenAPI / Swagger | Implementado | `app/main.py`, `docs/security.md`, `README.md` |
+| OpenAPI / Swagger | Implementado | `app/main.py` expone `/openapi.json`, `/docs` y el esquema `BearerAuth`; `docs/security.md` documenta el uso de `Authorize`; `README.md` enlaza el flujo |
 | Indices en campos usados frecuentemente | Implementado | `app/models/`, `docs/database/` |
 | Evitar duplicados concurrentes | Implementado | `app/repositories/`, `docs/database/03-data-dictionary.md` |
 | Health checks | Implementado | `app/main.py`, `docs/architecture.md`, `README.md` |
-| Servicio consumidor con timeout y reintentos | En validacion | El consumer actual usa timeout corto y falla rapido, pero el procesamiento por lote con reintentos reales aun debe materializarse en codigo |
-| No reintentar errores 4xx | En validacion | La politica esta definida en docs y pruebas, pero debe verificarse en la nueva logica por lote del consumer |
-| Continuar cuando una solicitud falle | En validacion | La continuidad por lote quedo definida en la epica y HUs nuevas, pero falta implementarla en el consumer |
+| Servicio consumidor con timeout y reintentos | Implementado | `consumer/client.py`, `consumer/logging.py`, `consumer/main.py`, `docker-compose.yml`, `tests/unit/test_consumer_client.py` |
+| No reintentar errores 4xx | Implementado | `consumer/client.py` diferencia 4xx y 5xx, y `tests/unit/test_consumer_client.py` lo valida |
+| Continuar cuando una solicitud falle | Implementado | `consumer/client.py` procesa lote completo y `tests/unit/test_consumer_client.py` valida continuidad |
 | Seguridad con JWT | Implementado | `app/core/security.py`, `app/api/routes/auth.py`, `docs/security.md` |
 | No exponer credenciales en codigo | Implementado | `.env.example`, `docs/security.md`, `README.md` |
 | `.env.example` | Implementado | `.env.example` |

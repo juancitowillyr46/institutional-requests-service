@@ -65,6 +65,7 @@ Documentacion relacionada:
 - [Dominio](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/domains/domain-overview.md)
 - [Producto](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/product/product-vision.md)
 - [Seguridad](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
+- [Coleccion Postman](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/postman/institutional-requests-service.postman_collection.json)
 
 ## Quick Start
 
@@ -248,6 +249,7 @@ La entrega final incluye:
 - pruebas automatizadas,
 - logs de ejemplo,
 - ejemplos de consumo por Swagger y `curl`,
+- coleccion Postman con request/response,
 - documentacion de arquitectura, dominio, contratos, seguridad y AWS,
 - checklist de auditoria,
 - historial de commits descriptivos.

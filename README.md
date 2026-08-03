@@ -4,6 +4,17 @@
 
 El proyecto esta pensado desde el inicio para ejecutarse en contenedores con Docker Compose y para ser evaluado mediante una entrega tecnica clara, operable y documentada.
 
+## Overview
+
+La solucion incluye:
+
+- API REST versionada para solicitudes institucionales.
+- Autenticacion JWT con usuario root definido por variables de entorno.
+- Persistencia en PostgreSQL con migraciones Alembic.
+- Servicio consumidor independiente para validar integracion end-to-end.
+- Health checks, logs estructurados y trazabilidad por request.
+- Documentacion tecnica, checklist de auditoria y propuesta AWS.
+
 ---
 
 ## What This Project Solves
@@ -54,6 +65,29 @@ Documentacion relacionada:
 - [Dominio](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/domains/domain-overview.md)
 - [Producto](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/product/product-vision.md)
 - [Seguridad](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
+
+## Quick Start
+
+1. Crear el archivo `.env` a partir de `.env.example`.
+2. Levantar el stack con:
+
+```bash
+docker compose up --build
+```
+
+3. Esperar a que levanten `db`, `api` y `consumer`.
+4. Abrir Swagger en:
+
+```text
+http://localhost:8000/docs
+```
+5. Generar un token en `POST /api/v1/auth/token` usando las credenciales root del `.env`.
+6. Usar el boton **Authorize** de Swagger para reutilizar el JWT en los endpoints protegidos.
+7. Validar el consumer en:
+
+```bash
+curl http://localhost:8001
+```
 
 ---
 
@@ -112,8 +146,38 @@ docker compose up --build
 docker compose ps
 docker compose logs -f
 docker compose down
-docker compose exec api alembic upgrade head
+docker compose exec api alembic -c /app/app/alembic.ini upgrade head
+docker compose exec api alembic -c /app/app/alembic.ini current
 ```
+
+### Environment Variables
+
+Variables principales definidas en `.env.example`:
+
+- `POSTGRES_DB`
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `API_PORT`
+- `CONSUMER_PORT`
+- `DATABASE_URL`
+- `ROOT_USERNAME`
+- `ROOT_PASSWORD`
+- `JWT_SECRET`
+- `JWT_ALGORITHM`
+- `JWT_ISSUER`
+- `JWT_AUDIENCE`
+- `JWT_EXP_MINUTES`
+
+## API Access
+
+- Swagger UI: `http://localhost:8000/docs`
+- OpenAPI JSON: `http://localhost:8000/openapi.json`
+- Health: `GET /api/v1/health`
+- Readiness: `GET /api/v1/health/ready`
+- Auth token: `POST /api/v1/auth/token`
+- Requests: `GET/POST /api/v1/requests`
+- Request by ID: `GET /api/v1/requests/{id}`
+- Update status: `PATCH /api/v1/requests/{id}/status`
 
 ## Testing Strategy
 
@@ -122,9 +186,9 @@ La suite automatizada vive en `tests/` y se organiza por contrato, integracion y
 Flujo recomendado:
 
 ```bash
-pytest
-pytest tests/contract
-pytest tests/integration
+uv run --extra dev pytest -q
+uv run --extra dev pytest tests/contract -q
+uv run --extra dev pytest tests/integration -q
 ```
 
 La cobertura prioriza primero los flujos criticos del backend y luego el consumer como parte del stack de entrega.
@@ -173,6 +237,21 @@ Salida esperada de ejemplo:
 }
 ```
 
+## Deliverables
+
+La entrega final incluye:
+
+- codigo fuente completo,
+- Dockerfiles y `docker-compose.yml`,
+- `.env.example`,
+- migraciones Alembic,
+- pruebas automatizadas,
+- logs de ejemplo,
+- ejemplos de consumo por Swagger y `curl`,
+- documentacion de arquitectura, dominio, contratos, seguridad y AWS,
+- checklist de auditoria,
+- historial de commits descriptivos.
+
 ---
 
 ## Commit Convention
@@ -198,16 +277,4 @@ Referencia: [docs/commit-conventions.md](/home/juan-rodas/projects/playertech/in
 
 ## Delivery Expectations
 
-La entrega final debera incluir:
-
-- codigo fuente completo,
-- Dockerfiles,
-- `docker-compose.yml`,
-- `.env.example`,
-- migraciones,
-- pruebas automatizadas,
-- logs de ejemplo,
-- ejemplos de consumo,
-- README completo,
-- documento AWS,
-- flujograma de arquitectura.
+La entrega final debera incluir la documentacion y artefactos listados en la seccion `Deliverables`.

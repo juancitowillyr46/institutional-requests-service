@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from time import perf_counter
 from dataclasses import asdict, dataclass
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+
+logger = logging.getLogger("consumer.client")
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,6 +30,15 @@ class BatchItemResult:
     error: str | None = None
     attempts: int = 0
     duration_ms: float | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "external_id": self.external_id,
+            "create_status": self.create_status,
+            "status_status": self.status_status,
+            "error": self.error,
+            "duration_ms": self.duration_ms,
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,42 +61,69 @@ class ConsumerRequestSpec:
 
 
 class ConsumerClient:
+    DEFAULT_BATCH: tuple[ConsumerRequestSpec, ...] = (
+        ConsumerRequestSpec(
+            external_id="CONS-001",
+            request_type="TECHNICAL_SUPPORT",
+            requester_name="Consumer One",
+            requester_email="consumer.one@example.com",
+            description="Solicitud de prueba uno",
+            priority="HIGH",
+        ),
+        ConsumerRequestSpec(
+            external_id="CONS-002",
+            request_type="INFORMATION",
+            requester_name="Consumer Two",
+            requester_email="consumer.two@example.com",
+            description="Solicitud de prueba dos",
+            priority="MEDIUM",
+        ),
+        ConsumerRequestSpec(
+            external_id="CONS-003",
+            request_type="INQUIRY",
+            requester_name="Consumer Three",
+            requester_email="consumer.three@example.com",
+            description="Solicitud de prueba tres",
+            priority="LOW",
+        ),
+    )
+
     def __init__(self, api_base_url: str, timeout_seconds: float, max_retries: int = 2) -> None:
         self._api_base_url = api_base_url.rstrip("/")
         self._timeout_seconds = timeout_seconds
         self._max_retries = max_retries
         self._request_id = uuid.uuid4().hex[:8]
-        self._batch = [
-            ConsumerRequestSpec(
-                external_id="CONS-001",
-                request_type="TECHNICAL_SUPPORT",
-                requester_name="Consumer One",
-                requester_email="consumer.one@example.com",
-                description="Solicitud de prueba uno",
-                priority="HIGH",
-            ),
-            ConsumerRequestSpec(
-                external_id="CONS-002",
-                request_type="INFORMATION",
-                requester_name="Consumer Two",
-                requester_email="consumer.two@example.com",
-                description="Solicitud de prueba dos",
-                priority="MEDIUM",
-            ),
-            ConsumerRequestSpec(
-                external_id="CONS-003",
-                request_type="INQUIRY",
-                requester_name="Consumer Three",
-                requester_email="consumer.three@example.com",
-                description="Solicitud de prueba tres",
-                priority="LOW",
-            ),
-        ]
 
     def _request_json(self, request: Request) -> tuple[int, dict[str, Any]]:
         with urlopen(request, timeout=self._timeout_seconds) as response:
             body = response.read().decode("utf-8")
             return response.status, json.loads(body)
+
+    def _log_attempt(
+        self,
+        *,
+        level: str,
+        request: Request,
+        status: int | None,
+        duration_ms: float,
+        attempt: int,
+        error: str | None,
+    ) -> None:
+        logger.log(
+            getattr(logging, level),
+            "request_attempt",
+            extra={
+                "service": "institutional-requests-consumer",
+                "component": "consumer",
+                "request_id": self._request_id,
+                "method": request.get_method(),
+                "endpoint": request.full_url,
+                "status": status,
+                "duration_ms": duration_ms,
+                "attempt": attempt,
+                "error": error,
+            },
+        )
 
     def _should_retry(self, error: Exception) -> bool:
         if isinstance(error, URLError):
@@ -100,43 +140,25 @@ class ConsumerClient:
             try:
                 status, body = self._request_json(request)
                 duration_ms = round((perf_counter() - started_at) * 1000, 2)
-                print(
-                    json.dumps(
-                        {
-                            "level": "INFO",
-                            "service": "institutional-requests-consumer",
-                            "component": "consumer",
-                            "request_id": self._request_id,
-                            "method": request.get_method(),
-                            "endpoint": request.full_url,
-                            "status": status,
-                            "duration_ms": duration_ms,
-                            "attempt": attempt,
-                            "error": None,
-                        },
-                        ensure_ascii=False,
-                    )
+                self._log_attempt(
+                    level="INFO",
+                    request=request,
+                    status=status,
+                    duration_ms=duration_ms,
+                    attempt=attempt,
+                    error=None,
                 )
                 return status, body
             except (HTTPError, URLError) as exc:
                 last_error = exc
                 duration_ms = round((perf_counter() - started_at) * 1000, 2)
-                print(
-                    json.dumps(
-                        {
-                            "level": "WARNING" if attempt < attempts and self._should_retry(exc) else "ERROR",
-                            "service": "institutional-requests-consumer",
-                            "component": "consumer",
-                            "request_id": self._request_id,
-                            "method": request.get_method(),
-                            "endpoint": request.full_url,
-                            "status": getattr(exc, "code", None),
-                            "duration_ms": duration_ms,
-                            "attempt": attempt,
-                            "error": f"{type(exc).__name__}:{getattr(exc, 'reason', getattr(exc, 'code', 'unknown'))}",
-                        },
-                        ensure_ascii=False,
-                    )
+                self._log_attempt(
+                    level="WARNING" if attempt < attempts and self._should_retry(exc) else "ERROR",
+                    request=request,
+                    status=getattr(exc, "code", None),
+                    duration_ms=duration_ms,
+                    attempt=attempt,
+                    error=f"{type(exc).__name__}:{getattr(exc, 'reason', getattr(exc, 'code', 'unknown'))}",
                 )
                 if not self._should_retry(exc) or attempt == attempts:
                     raise
@@ -199,7 +221,7 @@ class ConsumerClient:
             )
 
         results: list[dict[str, Any]] = []
-        for spec in self._batch:
+        for spec in self.DEFAULT_BATCH:
             item_result = BatchItemResult(external_id=spec.external_id)
             item_started = perf_counter()
             try:
@@ -241,16 +263,7 @@ class ConsumerClient:
                 attempts=item_result.attempts,
                 duration_ms=round((perf_counter() - item_started) * 1000, 2),
             )
-
-            results.append(
-                {
-                    "external_id": item_result.external_id,
-                    "create_status": item_result.create_status,
-                    "status_status": item_result.status_status,
-                    "error": item_result.error,
-                    "duration_ms": item_result.duration_ms,
-                }
-            )
+            results.append(item_result.to_dict())
 
         return ConsumerResult(
             status="ok",

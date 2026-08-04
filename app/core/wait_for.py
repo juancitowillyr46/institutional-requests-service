@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import logging
 import os
 import socket
-import sys
 import time
+
+
+logger = logging.getLogger(__name__)
 
 
 def wait_for_host(host: str, port: int, timeout_seconds: int = 60) -> None:
@@ -29,5 +32,5 @@ if __name__ == "__main__":
     try:
         wait_for_host(host, port, timeout_seconds=timeout_seconds)
     except TimeoutError as exc:
-        print(str(exc), file=sys.stderr)
+        logger.error("%s", exc)
         raise SystemExit(1) from exc

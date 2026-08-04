@@ -66,6 +66,7 @@ Documentacion relacionada:
 - [Producto](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/product/product-vision.md)
 - [Seguridad](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/security.md)
 - [Coleccion Postman](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/postman/institutional-requests-service.postman_collection.json)
+- [Resumen de entrega](/home/juan-rodas/projects/playertech/institutional-requests-service/docs/delivery-summary.md)
 
 ## Quick Start
 

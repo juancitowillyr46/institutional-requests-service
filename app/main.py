@@ -1,6 +1,10 @@
+from __future__ import annotations
+
 import logging
 import os
 import socket
+from collections.abc import Callable
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -13,40 +17,79 @@ from app.middleware.correlation_id import CorrelationIdMiddleware
 
 settings = get_settings()
 configure_logging()
-app = FastAPI(title=settings.app_name)
-app.add_middleware(CorrelationIdMiddleware)
-original_openapi = app.openapi
-
-app.include_router(auth_router, prefix=settings.api_prefix)
-app.include_router(requests_router, prefix=settings.api_prefix)
 logger = logging.getLogger("app.main")
 PUBLIC_OPENAPI_PATHS = {"/api/v1/health", "/api/v1/health/ready", "/api/v1/auth/token"}
 
 
-def custom_openapi() -> dict:
-    if app.openapi_schema:
+def create_app() -> FastAPI:
+    application = FastAPI(title=settings.app_name)
+    application.add_middleware(CorrelationIdMiddleware)
+    application.include_router(auth_router, prefix=settings.api_prefix)
+    application.include_router(requests_router, prefix=settings.api_prefix)
+    application.openapi = _custom_openapi(application.openapi)  # type: ignore[method-assign]
+    _register_exception_handlers(application)
+    return application
+
+
+def _custom_openapi(original_openapi: Callable[[], dict]) -> Callable[[], dict]:
+    def generate_openapi() -> dict:
+        if app.openapi_schema:
+            return app.openapi_schema
+
+        schema = original_openapi()
+        schema.setdefault("components", {}).setdefault("securitySchemes", {})["BearerAuth"] = {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT",
+        }
+        for path, operations in schema.get("paths", {}).items():
+            if path in PUBLIC_OPENAPI_PATHS:
+                continue
+            for operation in operations.values():
+                if isinstance(operation, dict):
+                    operation.setdefault("security", [{"BearerAuth": []}])
+        app.openapi_schema = schema
         return app.openapi_schema
 
-    schema = original_openapi()
-    schema.setdefault("components", {}).setdefault(
-        "securitySchemes",
-        {},
-    )["BearerAuth"] = {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT",
-    }
-    for path, operations in schema.get("paths", {}).items():
-        if path in PUBLIC_OPENAPI_PATHS:
-            continue
-        for operation in operations.values():
-            if isinstance(operation, dict):
-                operation.setdefault("security", [{"BearerAuth": []}])
-    app.openapi_schema = schema
-    return app.openapi_schema
+    return generate_openapi
 
 
-app.openapi = custom_openapi
+def _register_exception_handlers(application: FastAPI) -> None:
+    @application.exception_handler(HTTPException)
+    def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        payload = exc.detail if isinstance(exc.detail, dict) else {"message": str(exc.detail)}
+        request_id = getattr(getattr(request, "state", None), "request_id", "-")
+        logger.warning(
+            "http_exception status=%s code=%s",
+            exc.status_code,
+            payload.get("code", "UNKNOWN"),
+            extra={"component": "errors", "request_id": request_id},
+        )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"error": payload},
+            headers=getattr(exc, "headers", None),
+        )
+
+    @application.exception_handler(Exception)
+    def generic_exception_handler(request: Request, _: Exception) -> JSONResponse:
+        request_id = getattr(getattr(request, "state", None), "request_id", "-")
+        logger.exception(
+            "unhandled_exception",
+            extra={"component": "errors", "request_id": request_id},
+        )
+        return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
+
+    @application.exception_handler(type(invalid_credentials()))
+    def invalid_credentials_handler(_: Request, exc):
+        return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})
+
+    @application.exception_handler(type(unauthorized()))
+    def unauthorized_handler(_: Request, exc):
+        return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})
+
+
+app = create_app()
 
 
 @app.get("/api/v1/health")
@@ -73,40 +116,3 @@ def ready() -> dict:
 
     logger.info("readiness_check_ok", extra={"component": "health", "request_id": "-"})
     return {"status": "ready"}
-
-
-@app.exception_handler(HTTPException)
-def http_exception_handler(_: Request, exc: HTTPException) -> JSONResponse:
-    payload = exc.detail if isinstance(exc.detail, dict) else {"message": str(exc.detail)}
-    request_id = getattr(getattr(_, "state", None), "request_id", "-")
-    logger.warning(
-        "http_exception status=%s code=%s",
-        exc.status_code,
-        payload.get("code", "UNKNOWN"),
-        extra={"component": "errors", "request_id": request_id},
-    )
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"error": payload},
-        headers=getattr(exc, "headers", None),
-    )
-
-
-@app.exception_handler(Exception)
-def generic_exception_handler(_: Request, __: Exception) -> JSONResponse:
-    request_id = getattr(getattr(_, "state", None), "request_id", "-")
-    logger.exception(
-        "unhandled_exception",
-        extra={"component": "errors", "request_id": request_id},
-    )
-    return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
-
-
-@app.exception_handler(type(invalid_credentials()))
-def invalid_credentials_handler(_, exc):
-    return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})
-
-
-@app.exception_handler(type(unauthorized()))
-def unauthorized_handler(_, exc):
-    return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})

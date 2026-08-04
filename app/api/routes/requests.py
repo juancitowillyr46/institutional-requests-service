@@ -33,12 +33,12 @@ def list_requests(
 
 
 @router.get("/{request_id}")
-def get_request(request_id: str, token: dict = Depends(require_token)) -> RequestRead:
+def get_request(request_id: str, _token: dict = Depends(require_token)) -> RequestRead:
     return RequestRead.model_validate(service.get(request_id))
 
 
 @router.post("")
-def create_request(payload: RequestCreate, token: dict = Depends(require_token)) -> RequestRead:
+def create_request(payload: RequestCreate, _token: dict = Depends(require_token)) -> RequestRead:
     return RequestRead.model_validate(service.create(payload))
 
 
@@ -46,6 +46,6 @@ def create_request(payload: RequestCreate, token: dict = Depends(require_token))
 def update_request_status(
     request_id: str,
     payload: RequestUpdateStatus,
-    token: dict = Depends(require_token),
+    _token: dict = Depends(require_token),
 ) -> RequestRead:
     return RequestRead.model_validate(service.update_status(request_id, payload))
